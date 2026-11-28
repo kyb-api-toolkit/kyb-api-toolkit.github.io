@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Company and Sanctions Quick Lookup</title>
+<meta name="description" content="Free quick lookup: search a company or person across UK Companies House, OpenSanctions and GLEIF in one place. Bulk versions run on Apify.">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;color:#1a1a1a}
+h1{font-size:1.6rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:1.8rem}
+input[type=text]{width:100%;padding:10px;font-size:1rem;border:1px solid #888;border-radius:6px;box-sizing:border-box}
+.links a{display:block;margin:6px 0;padding:10px;border:1px solid #ccc;border-radius:6px;text-decoration:none;color:#0b57d0}
+.links small{color:#555;display:block}
+button{padding:9px 14px;font-size:1rem;border-radius:6px;border:1px solid #888;background:#f4f4f4;cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;font-size:.92rem}
+.note{background:#f6f6f6;padding:10px;border-radius:6px;font-size:.9rem}
+.cta a{display:inline-block;margin:4px 6px 4px 0;padding:8px 12px;border:1px solid #0b57d0;border-radius:6px;text-decoration:none;color:#0b57d0}
+</style></head><body>
+<h1>Company and Sanctions Quick Lookup</h1>
+<p>Type a company or person name. You get direct search links to public registers, plus a live LEI lookup. Nothing you type is sent to us. This page has no server and no keys.</p>
+<input id="q" type="text" placeholder="Company or person name" autofocus>
+<h2>Search the public registers</h2>
+<div class="links" id="links"></div>
+<h2>Live LEI lookup (GLEIF)</h2>
+<button id="gbtn">Look up legal entities</button>
+<div id="gout" style="margin-top:10px"></div>
+<h2>Need this for a list, not one name?</h2>
+<p>These Apify Actors run the same kind of checks in bulk, by API, on a schedule or from n8n and Make. You pay per result on Apify.</p>
+<table>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/sanctions-list-screening">Sanctions Screening</a></td><td>OFAC, EU and UN lists, name matching with scores</td></tr>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/uk-new-companies-extractor">UK Companies House Scraper</a></td><td>Newly registered UK companies (bring your own free Companies House API key)</td></tr>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/eu-vat-and-lei-validator">EU VAT (VIES) and LEI validator</a></td><td>Bulk VAT and LEI checks</td></tr>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/ted-europa-scraper">TED Europa Tenders Scraper</a></td><td>EU public procurement notices</td></tr>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/identifier-validator">Identifier Validator</a></td><td>IBAN, GTIN/EAN/UPC, ISBN, ISIN, VIN</td></tr>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/email-hygiene-checker">Bulk Email Validator</a></td><td>Syntax, MX, disposable domains, typos</td></tr>
+<tr><td><a href="https://apify.com/kyb-api-toolkit/domain-security-audit">Domain Security Audit</a></td><td>SPF, DMARC, DKIM, TLS, headers</td></tr>
+</table>
+<p>Looking for UK leads? <a href="https://excel1min.gumroad.com/l/wqnkdd">The ready-made UK company list is on Gumroad</a>. Free n8n workflows: <a href="https://github.com/kyb-api-toolkit/n8n-kyb-compliance-workflows">n8n-kyb-compliance-workflows</a>.</p>
+<h2>If it helped</h2>
+<p class="cta">
+<a href="https://github.com/kyb-api-toolkit/n8n-kyb-compliance-workflows">Star the repo on GitHub</a>
+<a href="https://apify.com/kyb-api-toolkit">Follow on Apify</a></p>
+<p>Starring and following are optional. Every tool here works without them. If you try one of the Actors, an honest review on Apify helps other people judge it.</p>
+<p class="note">Information tool only. Search links open third-party sites we do not control. Results here are not legal, compliance or financial advice, and a missing match is not a clearance. Check the official source before you decide anything.</p>
+<script>
+const q=document.getElementById('q'),links=document.getElementById('links');
+function render(){const n=encodeURIComponent(q.value.trim());
+const L=[
+['UK Companies House',n?'https://find-and-update.company-information.service.gov.uk/search/companies?q='+n:'https://find-and-update.company-information.service.gov.uk/','Company search, officers, filings'],
+['OpenSanctions',n?'https://www.opensanctions.org/search/?q='+n:'https://www.opensanctions.org/search/','Sanctions, PEPs and watchlists, many countries'],
+['OFAC Sanctions List Search (US)','https://sanctionssearch.ofac.treas.gov/','Official US tool. Paste the name there.'],
+['UK sanctions list search','https://sanctionssearchapp.ofsi.hmtreasury.gov.uk/','Official UK tool. Paste the name there.'],
+['EU Sanctions Map','https://www.sanctionsmap.eu/','Official EU map. Paste the name there.'],
+['EU VIES VAT check','https://ec.europa.eu/taxation_customs/vies/','Check a VAT number'],
+['GLEIF LEI search',n?'https://search.gleif.org/':'https://search.gleif.org/','Official LEI search']];
+links.innerHTML=L.map(x=>'<a target="_blank" rel="noopener" href="'+x[1]+'">'+x[0]+'<small>'+x[2]+'</small></a>').join('');}
+q.addEventListener('input',render);render();
+document.getElementById('gbtn').onclick=async()=>{const v=q.value.trim(),o=document.getElementById('gout');
+if(!v){o.textContent='Type a name first.';return}o.textContent='Searching...';
+try{const r=await fetch('https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D='+encodeURIComponent(v)+'&page%5Bsize%5D=10');
+if(!r.ok)throw new Error(r.status);const j=await r.json();const d=j.data||[];
+if(!d.length){o.textContent='No LEI records found for this name.';return}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+o.innerHTML='<table><tr><th>Name</th><th>Country</th><th>LEI</th><th>Status</th></tr>'+d.map(x=>{const a=x.attributes,e=a.entity;return '<tr><td>'+esc(e.legalName&&e.legalName.name)+'</td><td>'+esc(e.legalAddress&&e.legalAddress.country)+'</td><td>'+esc(a.lei)+'</td><td>'+esc(a.registration&&a.registration.status)+'</td></tr>'}).join('')+'</table><small>Showing up to 10 of '+((j.meta&&j.meta.pagination&&j.meta.pagination.total)||'?')+'. Source: GLEIF public API.</small>';
+}catch(e){o.textContent='GLEIF lookup failed. Use the GLEIF search link above.'}};
+</script></body></html>
