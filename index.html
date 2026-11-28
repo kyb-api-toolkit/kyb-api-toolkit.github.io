@@ -23,6 +23,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;pad
 <h2>Live LEI lookup (GLEIF)</h2>
 <button id="gbtn">Look up legal entities</button>
 <div id="gout" style="margin-top:10px"></div>
+<div id="share" style="display:none;margin-top:10px" class="cta"><strong>Share this tool:</strong> <button id="copy">Copy link</button> <a id="sl" target="_blank" rel="noopener">LinkedIn</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><a id="sx" target="_blank" rel="noopener">X</a> <small>Opens the site you pick. Your search text is not included.</small></div>
 <h2>Need this for a list, not one name?</h2>
 <p>These Apify Actors run the same kind of checks in bulk, by API, on a schedule or from n8n and Make. You pay per result on Apify.</p>
 <table>
@@ -55,7 +56,7 @@ const L=[
 ['GLEIF LEI search',n?'https://search.gleif.org/':'https://search.gleif.org/','Official LEI search']];
 links.innerHTML=L.map(x=>'<a target="_blank" rel="noopener" href="'+x[1]+'">'+x[0]+'<small>'+x[2]+'</small></a>').join('');}
 q.addEventListener('input',render);render();
-document.getElementById('gbtn').onclick=async()=>{const v=q.value.trim(),o=document.getElementById('gout');
+document.getElementById('gbtn').onclick=async()=>{document.getElementById('share').style.display='block';const v=q.value.trim(),o=document.getElementById('gout');
 if(!v){o.textContent='Type a name first.';return}o.textContent='Searching...';
 try{const r=await fetch('https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D='+encodeURIComponent(v)+'&page%5Bsize%5D=10');
 if(!r.ok)throw new Error(r.status);const j=await r.json();const d=j.data||[];
@@ -63,4 +64,10 @@ if(!d.length){o.textContent='No LEI records found for this name.';return}
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 o.innerHTML='<table><tr><th>Name</th><th>Country</th><th>LEI</th><th>Status</th></tr>'+d.map(x=>{const a=x.attributes,e=a.entity;return '<tr><td>'+esc(e.legalName&&e.legalName.name)+'</td><td>'+esc(e.legalAddress&&e.legalAddress.country)+'</td><td>'+esc(a.lei)+'</td><td>'+esc(a.registration&&a.registration.status)+'</td></tr>'}).join('')+'</table><small>Showing up to 10 of '+((j.meta&&j.meta.pagination&&j.meta.pagination.total)||'?')+'. Source: GLEIF public API.</small>';
 }catch(e){o.textContent='GLEIF lookup failed. Use the GLEIF search link above.'}};
+
+const U='https://kyb-api-toolkit.github.io/',T='Free company and sanctions quick lookup: UK Companies House, OpenSanctions and LEI search links in one page. No signup.';
+document.getElementById('sl').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(U);
+document.getElementById('sb').href='https://bsky.app/intent/compose?text='+encodeURIComponent(T+' '+U);
+document.getElementById('sx').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(T)+'&url='+encodeURIComponent(U);
+document.getElementById('copy').onclick=async function(){try{await navigator.clipboard.writeText(T+' '+U);this.textContent='Copied'}catch(e){this.textContent='Copy failed, use a link'}};
 </script></body></html>
